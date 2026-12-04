@@ -13,6 +13,8 @@ Built on top of the original Unreleased app — simplified, polished, and design
 
 <sub>Free · Auto-updates on Windows and Linux · Detects your OS</sub>
 
+**Installing on Windows?** If you see “Windows protected your PC”, [check your download first](#windows-smartscreen).
+
 <br>
 
 <img src="docs/screenshots/hero.webp" alt="Unreleased Glass home screen: studio footage, smart mixes and the current session" width="900">
@@ -45,19 +47,22 @@ Open **Discover** and land straight in the vault: studio-session footage that pl
 ### Lyrics that fill the screen
 Synced lyrics, big and in time, over a glowing backdrop and live visualizers that shine right through the glass.
 
-<img src="docs/screenshots/lyrics.webp" alt="Fullscreen synced lyrics with the cover art" width="900">
+<img src="docs/screenshots/wrld-never-alone.webp" alt="WRLD player showing synced Never Alone lyrics, the Outsiders cover and playback controls" width="900">
 
 ### Make a clip in seconds
 Pick the part of a song on a visual timeline, choose **Classic** (bouncing album cover and lyrics) or **Edit** (studio footage and lyrics), and export a **60 fps MP4** in 9:16, 1:1, 4:3 or 16:9, ready to post.
 
-<div align="center">
-<img src="docs/screenshots/clip-studio.webp" alt="A 9:16 clip with word-by-word lyrics over studio footage" width="320">
-</div>
+<img src="docs/screenshots/clip-studio-timeline.webp" alt="Clip Studio showing the portrait preview, audio timeline, scene controls and export button" width="900">
+
+### Explore the catalogue
+
+Find unreleased tracks, alternate takes and studio sessions. In List view, hover over a track and click the play button on its cover to listen.
+
+<img src="docs/screenshots/catalogue-list.webp" alt="Catalogue List view with the play button visible on Wish Me Well and the music player below" width="900">
 
 ### Make it yours
 **Dark**, **Light** and five album themes: *999*, *Goodbye & Good Riddance*, *Death Race for Love*, *Legends Never Die* and *Fighting Demons*. Five clear settings pages, no maze.
 
-<img src="docs/screenshots/themes.webp" alt="Settings: appearance and the seven themes" width="900">
 
 ### And more
 - **Offline listening**: download songs and playlists so your music stays ready even without internet.
@@ -81,25 +86,19 @@ Pick your system on the **[download page](https://goodfight37.github.io/Unreleas
 
 > Already used the original Unreleased app? Close it once before the first launch so your playlists and settings can be imported automatically. Your original profile stays completely separate and safe.
 
-<details>
-<summary><b>Windows says "Windows protected your PC"?</b></summary>
+### Windows SmartScreen
 
-<br>
+The Windows installer is currently unsigned. Microsoft Defender SmartScreen may show **"Windows protected your PC"** when you open it.
 
-The installer is not signed with a paid certificate (it costs hundreds of dollars a year, and this project is free). So Windows SmartScreen asks for confirmation the first time:
-
-1. Click **More info**.
-2. Click **Run anyway**.
-
-You only do this once. Want to be sure the file is the exact one published here? Compare its SHA-256 with the value in the release notes (every release lists them). In PowerShell:
+1. Download the `.exe` from the official [GitHub Releases](https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/latest) page.
+2. Open PowerShell in your Downloads folder. Replace the filename below with the one you downloaded, then compare the result with the SHA-256 shown on GitHub for that file.
+3. If the hashes match and you choose to install, select **More info**, then **Run anyway** on that prompt. Keep Windows protection enabled.
 
 ```powershell
-Get-FileHash .\Unreleased-Glass-Setup-<version>.exe -Algorithm SHA256
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\Unreleased-Glass-Setup.exe'
 ```
 
-The two values must match exactly. If they don't, don't run the file and open an [issue](https://github.com/GoodFight37/Unreleased-Glass-Releases/issues).
-
-</details>
+If the hashes differ, leave the file unopened and [report it](https://github.com/GoodFight37/Unreleased-Glass-Releases/issues).
 
 ---
 
