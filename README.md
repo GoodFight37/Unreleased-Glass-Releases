@@ -90,7 +90,7 @@ Pick your system on the **[download page](https://goodfight37.github.io/Unreleas
 
 When you open the installer, Windows may show **“Windows protected your PC”** because the installer is unsigned.
 
-If you downloaded Unreleased Glass from our [official download page](https://goodfight37.github.io/Unreleased-Glass-Releases/) or [GitHub Releases](https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/latest), click **More info**, then **Run anyway** to continue. If you got the file somewhere else, download a fresh copy from one of those links.
+On that screen, click **More info**, then **Run anyway** to continue installing Unreleased Glass.
 
 ---
 
