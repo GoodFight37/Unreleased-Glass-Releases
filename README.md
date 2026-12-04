@@ -13,7 +13,7 @@ Built on top of the original Unreleased app — simplified, polished, and design
 
 <sub>Free · Auto-updates on Windows and Linux · Detects your OS</sub>
 
-**Installing on Windows?** If you see “Windows protected your PC”, [check your download first](#windows-smartscreen).
+**Installing on Windows?** If you see “Windows protected your PC”, [here’s what to click](#windows-smartscreen).
 
 <br>
 
@@ -88,17 +88,9 @@ Pick your system on the **[download page](https://goodfight37.github.io/Unreleas
 
 ### Windows SmartScreen
 
-The Windows installer is currently unsigned. Microsoft Defender SmartScreen may show **"Windows protected your PC"** when you open it.
+When you open the installer, Windows may show **“Windows protected your PC”** because the installer is unsigned.
 
-1. Download the `.exe` from the official [GitHub Releases](https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/latest) page.
-2. Open PowerShell in your Downloads folder. Replace the filename below with the one you downloaded, then compare the result with the SHA-256 shown on GitHub for that file.
-3. If the hashes match and you choose to install, select **More info**, then **Run anyway** on that prompt. Keep Windows protection enabled.
-
-```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\Unreleased-Glass-Setup.exe'
-```
-
-If the hashes differ, leave the file unopened and [report it](https://github.com/GoodFight37/Unreleased-Glass-Releases/issues).
+If you downloaded Unreleased Glass from our [official download page](https://goodfight37.github.io/Unreleased-Glass-Releases/) or [GitHub Releases](https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/latest), click **More info**, then **Run anyway** to continue. If you got the file somewhere else, download a fresh copy from one of those links.
 
 ---
 
