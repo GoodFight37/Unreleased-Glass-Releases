@@ -193,32 +193,32 @@
     <section class="hero">
       <div class="badge">
         <span class="dot"></span>
-        <span id="version-badge">Latest Release · v2.7.0</span>
+        <span id="version-badge">Latest Release</span>
       </div>
       <h1>Unreleased Glass</h1>
       <p class="subtitle">
         Liquid Glass desktop music player for Juice WRLD's released &amp; unreleased catalog — synced lyrics, studio footage, 999 FM, and 60 fps Clip Studio.
       </p>
 
-      <a id="primary-btn" class="primary-cta" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/download/v2.7.0/Unreleased-Glass-Setup-2.7.0.exe">
+      <a id="primary-btn" class="primary-cta" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/latest">
         Download for Windows
       </a>
       <div id="primary-meta" class="primary-meta">Windows installer (.exe) · Auto-updates included</div>
 
       <div class="platforms">
-        <a id="link-win" class="platform-card" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/download/v2.7.0/Unreleased-Glass-Setup-2.7.0.exe">
+        <a id="link-win" class="platform-card" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/latest">
           <span class="platform-name">Windows</span>
           <span class="platform-sub">Installer (.exe)</span>
         </a>
-        <a id="link-mac-arm" class="platform-card" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/download/v2.7.0/Unreleased-Glass-2.7.0-arm64.dmg">
+        <a id="link-mac-arm" class="platform-card" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/latest">
           <span class="platform-name">macOS (Apple Silicon)</span>
           <span class="platform-sub">M1 / M2 / M3 / M4 (.dmg)</span>
         </a>
-        <a id="link-mac-x64" class="platform-card" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/download/v2.7.0/Unreleased-Glass-2.7.0.dmg">
+        <a id="link-mac-x64" class="platform-card" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/latest">
           <span class="platform-name">macOS (Intel)</span>
           <span class="platform-sub">Intel Mac (.dmg)</span>
         </a>
-        <a id="link-linux" class="platform-card" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/download/v2.7.0/Unreleased-Glass-2.7.0.AppImage">
+        <a id="link-linux" class="platform-card" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/latest">
           <span class="platform-name">Linux</span>
           <span class="platform-sub">AppImage (x64)</span>
         </a>
@@ -243,7 +243,6 @@
   <script>
     (function () {
       const REPO = 'GoodFight37/Unreleased-Glass-Releases';
-      const FALLBACK_TAG = 'v2.7.0';
 
       function detectTarget() {
         const ua = navigator.userAgent || '';
@@ -302,17 +301,23 @@
       const installTip = document.getElementById('install-tip');
       const versionBadge = document.getElementById('version-badge');
 
-      function applyTag(tag) {
-        const ver = tag.replace(/^v/, '');
-        const base = `https://github.com/${REPO}/releases/download/${tag}`;
-        versionBadge.textContent = `Latest Release · ${tag}`;
-        document.getElementById('link-win').href = `${base}/${META.win.filename(ver)}`;
-        document.getElementById('link-mac-arm').href = `${base}/${META['mac-arm'].filename(ver)}`;
-        document.getElementById('link-mac-x64').href = `${base}/${META['mac-x64'].filename(ver)}`;
-        document.getElementById('link-linux').href = `${base}/${META.linux.filename(ver)}`;
+      // Without the GitHub API (tag null), every link opens the latest release page.
+      // A file missing from the release (e.g. no macOS build) opens that release's page instead of a 404.
+      function applyTag(tag, assets) {
+        const ver = tag ? tag.replace(/^v/, '') : '';
+        const page = tag ? `https://github.com/${REPO}/releases/tag/${tag}` : `https://github.com/${REPO}/releases/latest`;
+        const link = (key) => {
+          const name = META[key].filename(ver);
+          return tag && assets.includes(name) ? `https://github.com/${REPO}/releases/download/${tag}/${name}` : page;
+        };
+        versionBadge.textContent = tag ? `Latest Release · ${tag}` : 'Latest Release';
+        document.getElementById('link-win').href = link('win');
+        document.getElementById('link-mac-arm').href = link('mac-arm');
+        document.getElementById('link-mac-x64').href = link('mac-x64');
+        document.getElementById('link-linux').href = link('linux');
 
         primaryBtn.textContent = info.label;
-        primaryBtn.href = `${base}/${info.filename(ver)}`;
+        primaryBtn.href = link(target);
         primaryMeta.textContent = info.sub;
         installTip.innerHTML = info.tip;
 
@@ -321,13 +326,13 @@
         }
       }
 
-      applyTag(FALLBACK_TAG);
+      applyTag(null, []);
 
       fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
         .then((r) => (r.ok ? r.json() : null))
         .then((rel) => {
           if (rel && typeof rel.tag_name === 'string' && /^v\d+\.\d+\.\d+/.test(rel.tag_name)) {
-            applyTag(rel.tag_name);
+            applyTag(rel.tag_name, Array.isArray(rel.assets) ? rel.assets.map((a) => a.name) : []);
           }
         })
         .catch(() => {});
