@@ -200,25 +200,25 @@
         Liquid Glass desktop music player for Juice WRLD's released &amp; unreleased catalog — synced lyrics, studio footage, 999 FM, and 60 fps Clip Studio.
       </p>
 
-      <a id="primary-btn" class="primary-cta" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/latest">
-        Download for Windows
+      <a id="primary-btn" class="primary-cta" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases">
+        Browse desktop releases
       </a>
-      <div id="primary-meta" class="primary-meta">Windows installer (.exe) · Auto-updates included</div>
+      <div id="primary-meta" class="primary-meta">Choose your desktop platform below.</div>
 
       <div class="platforms">
-        <a id="link-win" class="platform-card" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/latest">
+        <a id="link-win" class="platform-card" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases">
           <span class="platform-name">Windows</span>
           <span class="platform-sub">Installer (.exe)</span>
         </a>
-        <a id="link-mac-arm" class="platform-card" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/latest">
+        <a id="link-mac-arm" class="platform-card" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases">
           <span class="platform-name">macOS (Apple Silicon)</span>
           <span class="platform-sub">M1 / M2 / M3 / M4 (.dmg)</span>
         </a>
-        <a id="link-mac-x64" class="platform-card" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/latest">
+        <a id="link-mac-x64" class="platform-card" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases">
           <span class="platform-name">macOS (Intel)</span>
           <span class="platform-sub">Intel Mac (.dmg)</span>
         </a>
-        <a id="link-linux" class="platform-card" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/latest">
+        <a id="link-linux" class="platform-card" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases">
           <span class="platform-name">Linux</span>
           <span class="platform-sub">AppImage (x64)</span>
         </a>
@@ -236,7 +236,7 @@
     <footer>
       <a href="https://github.com/GoodFight37/Unreleased-Glass-Releases">View README &amp; Gallery</a>
       &nbsp;·&nbsp;
-      <a href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/latest">All Release Assets</a>
+      <a href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases">All Release Assets</a>
     </footer>
   </main>
 
@@ -247,6 +247,7 @@
       function detectTarget() {
         const ua = navigator.userAgent || '';
         const plat = (navigator.platform || '').toLowerCase();
+        if (/Android|iPhone|iPad|iPod/i.test(ua) || (plat.includes('mac') && navigator.maxTouchPoints > 1)) return null;
         if (ua.includes('Windows') || plat.includes('win')) return 'win';
         if (ua.includes('Mac') || plat.includes('mac')) {
           try {
@@ -260,7 +261,7 @@
           return 'mac-arm';
         }
         if (ua.includes('Linux') || plat.includes('linux')) return 'linux';
-        return 'win';
+        return null;
       }
 
       const META = {
@@ -301,40 +302,38 @@
       const installTip = document.getElementById('install-tip');
       const versionBadge = document.getElementById('version-badge');
 
-      // Without the GitHub API (tag null), every link opens the latest release page.
-      // A file missing from the release (e.g. no macOS build) opens that release's page instead of a 404.
-      function applyTag(tag, assets) {
-        const ver = tag ? tag.replace(/^v/, '') : '';
-        const page = tag ? `https://github.com/${REPO}/releases/tag/${tag}` : `https://github.com/${REPO}/releases/latest`;
-        const link = (key) => {
-          const name = META[key].filename(ver);
-          return tag && assets.includes(name) ? `https://github.com/${REPO}/releases/download/${tag}/${name}` : page;
-        };
-        versionBadge.textContent = tag ? `Latest Release · ${tag}` : 'Latest Release';
-        document.getElementById('link-win').href = link('win');
-        document.getElementById('link-mac-arm').href = link('mac-arm');
-        document.getElementById('link-mac-x64').href = link('mac-x64');
-        document.getElementById('link-linux').href = link('linux');
-
-        primaryBtn.textContent = info.label;
-        primaryBtn.href = link(target);
-        primaryMeta.textContent = info.sub;
-        installTip.innerHTML = info.tip;
-
-        for (const id of ['link-win', 'link-mac-arm', 'link-mac-x64', 'link-linux']) {
-          document.getElementById(id).classList.toggle('active', id === info.cardId);
+      const archive = 'https://github.com/' + REPO + '/releases';
+      function showReleases(rows) {
+        if (!info) {
+          primaryBtn.textContent = 'Browse desktop releases';
+          primaryBtn.href = archive;
+          primaryMeta.textContent = 'For Windows, Mac and Linux. Choose your computer below.';
+          versionBadge.textContent = 'Desktop releases';
+          installTip.textContent = '';
+        }
+        const stable = rows.filter(r => r && !r.draft && !r.prerelease && /^v\d+\.\d+\.\d+$/.test(r.tag_name))
+          .sort((a,b) => b.tag_name.localeCompare(a.tag_name, 'en', {numeric:true}));
+        for (const [key, platform] of Object.entries(META)) {
+          const card = document.getElementById(platform.cardId);
+          const r = stable.find(r => Array.isArray(r.assets) && r.assets.some(a =>
+            a && a.name === platform.filename(r.tag_name.slice(1)) && a.state === 'uploaded'));
+          const tag = r?.tag_name;
+          card.href = tag ? archive + '/download/' + tag + '/' + platform.filename(tag.slice(1)) : archive;
+          card.querySelector('.platform-sub').textContent = tag ? tag + ' · ' + platform.sub : 'Browse releases';
+          card.classList.toggle('active', !!tag && key === target);
+          if (key === target) {
+            primaryBtn.textContent = tag ? info.label : 'Browse desktop releases';
+            primaryBtn.href = card.href;
+            primaryMeta.textContent = tag ? tag + ' · ' + info.sub : 'Choose a compatible installer in the releases list.';
+            versionBadge.textContent = tag ? 'Available for this platform · ' + tag : 'Desktop releases';
+            installTip.innerHTML = tag ? info.tip : '';
+          }
         }
       }
-
-      applyTag(null, []);
-
-      fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((rel) => {
-          if (rel && typeof rel.tag_name === 'string' && /^v\d+\.\d+\.\d+/.test(rel.tag_name)) {
-            applyTag(rel.tag_name, Array.isArray(rel.assets) ? rel.assets.map((a) => a.name) : []);
-          }
-        })
+      showReleases([]);
+      fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=100')
+        .then(r => r.ok ? r.json() : [])
+        .then(rows => { if (Array.isArray(rows)) showReleases(rows); })
         .catch(() => {});
     })();
   </script>
