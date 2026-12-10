@@ -95,8 +95,8 @@
       font-weight: 700;
       color: #fff;
       text-decoration: none;
-      background: linear-gradient(135deg, var(--accent), #dc2626);
-      box-shadow: 0 12px 32px rgba(239, 68, 68, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      background: linear-gradient(135deg, #b91c1c, #991b1b);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
     }
 
@@ -112,11 +112,26 @@
     }
 
     .platforms {
+      position: relative;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 12px;
       margin-top: 28px;
       text-align: left;
+    }
+
+    #mac-options {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .platforms:has(#mac-options:focus-visible) :is(#link-mac-arm, #link-mac-x64) {
+      outline: 1px solid var(--text);
+      outline-offset: 3px;
     }
 
     .platform-card {
@@ -195,7 +210,27 @@
     #desktop-handoff { font: inherit; font-weight: 700; border: 0; cursor: pointer; }
     #handoff-status { margin: 0.6em 0; }
     #handoff-status:empty { margin: 0; }
-    #desktop-link-fallback { box-sizing: border-box; width: min(100%, 38rem); margin: 0.6em auto 0; padding: 10px; }
+    #desktop-link-fallback {
+      width: 100%; max-width: 38rem; margin: 0.6em auto 0; padding: 10px;
+      font: inherit; color: var(--text); background: var(--bg);
+      border: 1px solid var(--border); border-radius: 8px;
+    }
+    #desktop-link-fallback::selection { color: var(--bg); background: var(--text); }
+    .mobile-handoff .hero { padding: 26px 18px; }
+    .mobile-handoff .subtitle { margin-bottom: 12px; text-wrap: pretty; }
+    .mobile-handoff .primary-meta { margin: 0 0 18px; text-wrap: pretty; }
+    .mobile-handoff #desktop-handoff { width: 100%; max-width: 24rem; }
+    .mobile-handoff #install-tip:empty { display: none; }
+    .mobile-handoff .preview { margin-top: 20px; }
+    .desktop-installers { margin-top: 20px; }
+    .desktop-installers summary {
+      display: list-item; min-height: 48px; padding: 12px 16px;
+      cursor: pointer; color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+      font-weight: 600;
+    }
+    .desktop-installers summary:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+    .desktop-installers .platforms { margin-top: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
   </style>
 </head>
 <body>
@@ -223,6 +258,7 @@
           <span class="platform-name">Windows</span>
           <span class="platform-sub">Installer (.exe)</span>
         </a>
+        <h2 id="mac-options" tabindex="-1" hidden>Mac installers: Apple Silicon or Intel</h2>
         <a id="link-mac-arm" class="platform-card" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases">
           <span class="platform-name">macOS (Apple Silicon)</span>
           <span class="platform-sub">Apple M-series (.dmg)</span>
@@ -243,7 +279,7 @@
     </section>
 
     <div class="preview">
-      <img src="screenshots/hero.webp" alt="Unreleased Glass — Discover" loading="lazy" />
+      <img src="screenshots/hero.webp" alt="Unreleased Glass — Discover" width="1440" height="900" loading="lazy" />
     </div>
 
     <footer>
@@ -313,6 +349,15 @@
         const status = document.getElementById('handoff-status');
         primaryBtn.hidden = true;
         handoff.hidden = false;
+        document.body.classList.add('mobile-handoff');
+        handoff.before(primaryMeta);
+
+        const installers = document.createElement('details');
+        installers.className = 'desktop-installers';
+        const summary = document.createElement('summary');
+        summary.textContent = 'Desktop installers: Windows, Mac, Linux';
+        installers.append(summary, document.querySelector('.platforms'));
+        document.querySelector('.preview').after(installers);
         handoff.addEventListener('click', async () => {
           try {
             await navigator.clipboard.writeText(desktopURL);
@@ -328,11 +373,22 @@
         });
       }
 
+      if (target === 'mac') {
+        const choices = document.getElementById('mac-options');
+        primaryBtn.addEventListener('click', event => {
+          if (primaryBtn.hash !== '#mac-options' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          choices.focus({ preventScroll: true });
+          choices.scrollIntoView({ block: 'nearest' });
+        });
+      }
+
       const archive = 'https://github.com/' + REPO + '/releases';
       function showReleases(rows) {
         if (target === 'mac') {
           primaryBtn.textContent = 'Choose your Mac';
-          primaryBtn.href = '#link-mac-arm';
+          primaryBtn.href = '#mac-options';
+          document.getElementById('mac-options').hidden = false;
           primaryMeta.textContent = 'Apple menu → About This Mac: choose Apple Silicon if you see an Apple M-series chip, or Intel if you see an Intel processor.';
           versionBadge.textContent = 'Desktop releases';
           installTip.innerHTML = META['mac-arm'].tip;
@@ -340,7 +396,7 @@
           primaryBtn.textContent = 'Browse desktop releases';
           primaryBtn.href = archive;
           primaryMeta.textContent = mobile
-            ? 'Glass is a desktop app for Windows, Mac and Linux.'
+            ? "Glass is for computers. There's no phone or tablet app."
             : 'For Windows, Mac and Linux. Choose your computer below.';
           versionBadge.textContent = 'Desktop releases';
           installTip.textContent = '';
