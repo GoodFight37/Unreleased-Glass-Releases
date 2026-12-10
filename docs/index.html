@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Unreleased Glass — Download</title>
-  <meta name="description" content="Download Unreleased Glass for Windows, macOS, and Linux. Liquid Glass desktop player for Juice WRLD's released and unreleased music." />
+  <meta name="description" content="Free desktop player for Juice WRLD fans on Windows, Mac, and Linux." />
   <style>
     :root {
       --bg: #09090d;
@@ -159,6 +159,11 @@
       color: var(--muted);
     }
 
+    .tips a { color: var(--text); text-underline-offset: 0.18em; }
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid #fff; outline-offset: 4px;
+    }
+
     .preview {
       margin-top: 32px;
       border-radius: 22px;
@@ -186,6 +191,11 @@
       text-decoration: none;
       border-bottom: 1px solid rgba(255, 255, 255, 0.25);
     }
+    #primary-btn[hidden], #desktop-handoff[hidden], #desktop-link-fallback[hidden] { display: none; }
+    #desktop-handoff { font: inherit; font-weight: 700; border: 0; cursor: pointer; }
+    #handoff-status { margin: 0.6em 0; }
+    #handoff-status:empty { margin: 0; }
+    #desktop-link-fallback { box-sizing: border-box; width: min(100%, 38rem); margin: 0.6em auto 0; padding: 10px; }
   </style>
 </head>
 <body>
@@ -197,12 +207,15 @@
       </div>
       <h1>Unreleased Glass</h1>
       <p class="subtitle">
-        Liquid Glass desktop music player for Juice WRLD's released &amp; unreleased catalog — synced lyrics, studio footage, 999 FM, and 60 fps Clip Studio.
+        A free desktop player for Juice WRLD fans. Find alternate takes, listen with synced lyrics, and explore the studio sessions.
       </p>
 
       <a id="primary-btn" class="primary-cta" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases">
         Browse desktop releases
       </a>
+      <button id="desktop-handoff" class="primary-cta" type="button" hidden>Copy link for your computer</button>
+      <input id="desktop-link-fallback" aria-label="Link for your computer" readonly hidden>
+      <p id="handoff-status" role="status"></p>
       <div id="primary-meta" class="primary-meta">Choose your desktop platform below.</div>
 
       <div class="platforms">
@@ -212,7 +225,7 @@
         </a>
         <a id="link-mac-arm" class="platform-card" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases">
           <span class="platform-name">macOS (Apple Silicon)</span>
-          <span class="platform-sub">M1 / M2 / M3 / M4 (.dmg)</span>
+          <span class="platform-sub">Apple M-series (.dmg)</span>
         </a>
         <a id="link-mac-x64" class="platform-card" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases">
           <span class="platform-name">macOS (Intel)</span>
@@ -247,19 +260,9 @@
       function detectTarget() {
         const ua = navigator.userAgent || '';
         const plat = (navigator.platform || '').toLowerCase();
-        if (/Android|iPhone|iPad|iPod/i.test(ua) || (plat.includes('mac') && navigator.maxTouchPoints > 1)) return null;
+        if (/Android|iPhone|iPad|iPod/i.test(ua) || (plat.includes('mac') && navigator.maxTouchPoints > 1) || navigator.userAgentData?.mobile === true) return 'mobile';
         if (ua.includes('Windows') || plat.includes('win')) return 'win';
-        if (ua.includes('Mac') || plat.includes('mac')) {
-          try {
-            const canvas = document.createElement('canvas');
-            const gl = canvas.getContext('webgl');
-            const dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
-            const renderer = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
-            if (/Apple M|Apple GPU/i.test(renderer)) return 'mac-arm';
-            if (/Intel|AMD|Radeon/i.test(renderer)) return 'mac-x64';
-          } catch {}
-          return 'mac-arm';
-        }
+        if (ua.includes('Mac') || plat.includes('mac')) return 'mac';
         if (ua.includes('Linux') || plat.includes('linux')) return 'linux';
         return null;
       }
@@ -274,15 +277,15 @@
         },
         'mac-arm': {
           label: 'Download for macOS (Apple Silicon)',
-          sub: 'M1 / M2 / M3 / M4 (.dmg)',
-          tip: 'First launch: open the .dmg, drag to Applications, then right-click → <strong>Open</strong> if macOS asks.',
+          sub: 'Apple M-series (.dmg)',
+          tip: 'The Mac app is not notarized. If macOS warns you, check that you have the official download and <a href="https://support.apple.com/en-us/102445">see Apple’s guidance</a>.',
           cardId: 'link-mac-arm',
           filename: (v) => `Unreleased-Glass-${v}-arm64.dmg`,
         },
         'mac-x64': {
           label: 'Download for macOS (Intel)',
           sub: 'Intel Mac (.dmg)',
-          tip: 'First launch: open the .dmg, drag to Applications, then right-click → <strong>Open</strong> if macOS asks.',
+          tip: 'The Mac app is not notarized. If macOS warns you, check that you have the official download and <a href="https://support.apple.com/en-us/102445">see Apple’s guidance</a>.',
           cardId: 'link-mac-x64',
           filename: (v) => `Unreleased-Glass-${v}.dmg`,
         },
@@ -302,12 +305,43 @@
       const installTip = document.getElementById('install-tip');
       const versionBadge = document.getElementById('version-badge');
 
+      const mobile = target === 'mobile';
+      if (mobile) {
+        const desktopURL = 'https://goodfight37.github.io/Unreleased-Glass-Releases/';
+        const handoff = document.getElementById('desktop-handoff');
+        const fallback = document.getElementById('desktop-link-fallback');
+        const status = document.getElementById('handoff-status');
+        primaryBtn.hidden = true;
+        handoff.hidden = false;
+        handoff.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(desktopURL);
+            fallback.hidden = true;
+            status.textContent = 'Link copied. Send it to yourself and open it on your computer.';
+          } catch {
+            fallback.value = desktopURL;
+            fallback.hidden = false;
+            status.textContent = 'Copy this address, then open it on your computer.';
+            fallback.focus();
+            fallback.select();
+          }
+        });
+      }
+
       const archive = 'https://github.com/' + REPO + '/releases';
       function showReleases(rows) {
-        if (!info) {
+        if (target === 'mac') {
+          primaryBtn.textContent = 'Choose your Mac';
+          primaryBtn.href = '#link-mac-arm';
+          primaryMeta.textContent = 'Apple menu → About This Mac: choose Apple Silicon if you see an Apple M-series chip, or Intel if you see an Intel processor.';
+          versionBadge.textContent = 'Desktop releases';
+          installTip.innerHTML = META['mac-arm'].tip;
+        } else if (!info) {
           primaryBtn.textContent = 'Browse desktop releases';
           primaryBtn.href = archive;
-          primaryMeta.textContent = 'For Windows, Mac and Linux. Choose your computer below.';
+          primaryMeta.textContent = mobile
+            ? 'Glass is a desktop app for Windows, Mac and Linux.'
+            : 'For Windows, Mac and Linux. Choose your computer below.';
           versionBadge.textContent = 'Desktop releases';
           installTip.textContent = '';
         }
