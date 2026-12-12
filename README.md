@@ -10,9 +10,27 @@ Listen to the songs you know, find the versions you missed, and explore the stud
 
 **Installing on Windows?** If you see “Windows protected your PC”, [here’s what it means](#windows-smartscreen).
 
-<img src="docs/screenshots/hero.webp" alt="The Discover page in Unreleased Glass" width="900">
+<img src="docs/screenshots/discover.webp" alt="The Discover page in Unreleased Glass" width="900">
 
 </div>
+
+## Play it together
+
+Host a **Listening Party**, send the room code to a friend and press play. The host picks the music and Glass keeps the room in sync.
+
+<img src="docs/screenshots/listening-party.webp" alt="Listening Party with the winged 999 heart above Chicago and controls to host or join" width="900">
+
+## From the booth to WRLD
+
+Play **Blood On My Jeans**, **Party By Myself**, **Bigger**, **Flex** or **Your Mom (v2)** in WRLD with videos enabled. The studio footage follows the song. Glass 2.9.3 includes the clearer Party By Myself cut, synced to the first 2:48.
+
+<img src="docs/screenshots/studio-takes.webp" alt="The Studio takes page in What’s new with a still from Blood On My Jeans" width="900">
+
+## Find your people
+
+**999 Community** brings the fan servers, archives and cover artists together. If you have ever tracked down a session or made art for a song, thanks for keeping it alive.
+
+<img src="docs/screenshots/community.webp" alt="999 Community directory of fan projects, Discord servers and archives" width="900">
 
 ## Find a song, or see where the music takes you
 
@@ -34,9 +52,11 @@ In Clip Studio, choose a section of a song, add studio footage or animated cover
 
 <img src="docs/screenshots/clip-studio-timeline.webp" alt="Clip Studio with a portrait demo preview and a timeline for trimming the song" width="900">
 
+On a Ryzen 5 3600 and RTX 3070, a three-minute 1080p60 Social test export went from about 14 minutes to 2 minutes and 6 seconds. A three-minute AV1 source exported in 2 minutes and 54 seconds. Times vary with footage and hardware.
+
 ## Install
 
-- **Windows:** Download the installer and open it. Glass supports automatic updates.
+- **Windows** — Already using Glass? Check for updates in the app. For a first install, download and open the Windows installer.
 - **Mac:** Open **Apple menu → About This Mac**. Choose **Apple Silicon** if it shows an Apple M-series chip, or **Intel** if it shows an Intel processor. Open the matching disk image and drag Glass to **Applications**. The app is not notarized by Apple; if macOS shows a warning, verify where you downloaded it and read [Apple’s guidance](https://support.apple.com/en-us/102445).
 - **Linux:** Download the AppImage and allow it to run as a program in its file properties.
 

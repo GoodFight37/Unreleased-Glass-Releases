@@ -179,8 +179,22 @@
       outline: 2px solid #fff; outline-offset: 4px;
     }
 
+    .showcase h2 {
+      margin: 56px 0 6px;
+      font-size: clamp(1.7rem, 4vw, 2.6rem);
+      line-height: 1.05;
+      letter-spacing: -.045em;
+      text-wrap: balance;
+    }
+    .showcase p { color: #cbc9d3; max-width: 62ch; text-wrap: pretty; }
+    .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; }
+    .pair article { display: flex; flex-direction: column; }
+    .pair h2 { font-size: 1.75rem; }
+    .pair p { flex: 1; }
+    .preview a { display: block; cursor: zoom-in; }
+    .preview a:focus-visible { outline-offset: -4px; }
     .preview {
-      margin-top: 32px;
+      margin-top: 22px;
       border-radius: 22px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -242,7 +256,7 @@
       </div>
       <h1>Unreleased Glass</h1>
       <p class="subtitle">
-        A free desktop player for Juice WRLD fans. Find alternate takes, listen with synced lyrics, and explore the studio sessions.
+        A free desktop player for Juice WRLD fans. Watch studio sessions with synced lyrics, listen with friends and turn your favourite verse into a clip.
       </p>
 
       <a id="primary-btn" class="primary-cta" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases">
@@ -278,9 +292,30 @@
       </p>
     </section>
 
-    <div class="preview">
-      <img src="screenshots/hero.webp" alt="Unreleased Glass — Discover" width="1440" height="900" loading="lazy" />
-    </div>
+    <section class="showcase" aria-label="Inside Glass">
+      <h2>Start with a studio session</h2>
+      <p>Watch footage on Discover, pick a month from the archive or see how fast you can guess today’s Heardle.</p>
+      <div class="preview">
+        <a href="screenshots/discover.webp"><img src="screenshots/discover.webp" alt="Discover with Studio Footage, Glass DJ, Heardle and the monthly archive" width="1280" height="800" /></a>
+      </div>
+      <h2>Send a friend the room code</h2>
+      <p>Pick a track in Listening Party. Glass keeps you in sync, even when you’re listening miles apart.</p>
+      <div class="preview">
+        <a href="screenshots/listening-party.webp"><img src="screenshots/listening-party.webp" alt="Host or join a Listening Party under the 999 heart over Chicago" width="1280" height="800" loading="lazy" /></a>
+      </div>
+      <div class="pair">
+        <article>
+          <h2>In the booth</h2>
+          <p>Play Blood On My Jeans or Party By Myself in WRLD to see the studio footage follow the song.</p>
+          <div class="preview"><a href="screenshots/studio-takes.webp"><img src="screenshots/studio-takes.webp" alt="Blood On My Jeans studio still with synced lyrics" width="1280" height="800" loading="lazy" /></a></div>
+        </article>
+        <article>
+          <h2>999 Community</h2>
+          <p>Meet the fans behind the archives, find cover art and join the conversation on Discord.</p>
+          <div class="preview"><a href="screenshots/community.webp"><img src="screenshots/community.webp" alt="Fan projects listed in the 999 Community directory" width="1280" height="800" loading="lazy" /></a></div>
+        </article>
+      </div>
+    </section>
 
     <footer>
       <a href="https://github.com/GoodFight37/Unreleased-Glass-Releases">View README &amp; Gallery</a>
@@ -357,7 +392,7 @@
         const summary = document.createElement('summary');
         summary.textContent = 'Desktop installers: Windows, Mac, Linux';
         installers.append(summary, document.querySelector('.platforms'));
-        document.querySelector('.preview').after(installers);
+        document.querySelector('.hero').after(installers);
         handoff.addEventListener('click', async () => {
           try {
             await navigator.clipboard.writeText(desktopURL);
