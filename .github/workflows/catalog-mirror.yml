@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: write # update the catalog-mirror-latest release
-  actions: write # keep this schedule enabled
 
 concurrency:
   group: catalog-mirror
@@ -39,8 +38,3 @@ jobs:
           NOTES="Automated read-only Juice WRLD catalog mirror snapshot for Unreleased Glass outage fallback. Last updated: ${STAMP}."
           gh release upload "${RELEASE_TAG}" dist-mirror/catalog-mirror.json.gz dist-mirror/SHA256SUMS --clobber
           gh release edit "${RELEASE_TAG}" --notes "${NOTES}" --latest=false
-
-      # GitHub disables schedules in public repositories after 60 days without activity.
-      - name: Keep the schedule enabled
-        if: always()
-        run: gh api -X PUT "repos/${GH_REPO}/actions/workflows/catalog-mirror.yml/enable"
