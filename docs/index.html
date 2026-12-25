@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Unreleased Glass — Download</title>
-  <meta name="description" content="Free desktop player for Juice WRLD fans on Windows, Mac, and Linux." />
+  <meta name="description" content="Download Glass for Windows, Mac, Linux and Android." />
   <style>
     :root {
       --bg: #09090d;
@@ -147,6 +147,10 @@
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, border-color 0.18s ease;
     }
 
+    .downloads { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    #android { scroll-margin-top: 24px; }
+    .mobile-handoff #android { width: 100%; max-width: 24rem; }
+
     .platform-card:hover {
       transform: translateY(-2px);
       background: var(--surface-hover);
@@ -220,7 +224,7 @@
       text-decoration: none;
       border-bottom: 1px solid rgba(255, 255, 255, 0.25);
     }
-    #primary-btn[hidden], #desktop-handoff[hidden], #desktop-link-fallback[hidden] { display: none; }
+    #primary-btn[hidden], #android[hidden], #desktop-handoff[hidden], #desktop-link-fallback[hidden] { display: none; }
     #desktop-handoff { font: inherit; font-weight: 700; border: 0; cursor: pointer; }
     #handoff-status { margin: 0.6em 0; }
     #handoff-status:empty { margin: 0; }
@@ -232,7 +236,7 @@
     #desktop-link-fallback::selection { color: var(--bg); background: var(--text); }
     .mobile-handoff .hero { padding: 26px 18px; }
     .mobile-handoff .subtitle { margin-bottom: 12px; text-wrap: pretty; }
-    .mobile-handoff .primary-meta { margin: 0 0 18px; text-wrap: pretty; }
+    .mobile-handoff .primary-meta { margin: 12px 0 18px; text-wrap: pretty; }
     .mobile-handoff #desktop-handoff { width: 100%; max-width: 24rem; }
     .mobile-handoff #install-tip:empty { display: none; }
     .mobile-handoff .preview { margin-top: 20px; }
@@ -256,12 +260,15 @@
       </div>
       <h1>Unreleased Glass</h1>
       <p class="subtitle">
-        A free desktop player for Juice WRLD fans. Watch studio sessions with synced lyrics, listen with friends and turn your favourite verse into a clip.
+        A free player for Juice WRLD fans. Listen on your computer or Android phone.
       </p>
 
-      <a id="primary-btn" class="primary-cta" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases">
-        Browse desktop releases
-      </a>
+      <div class="downloads">
+        <a id="primary-btn" class="primary-cta" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases">
+          Browse desktop releases
+        </a>
+        <a id="android" class="primary-cta" href="https://github.com/GoodFight37/Glass-Mobile-Releases/releases/latest/download/Glass-Android.apk">Android 3.0.5 · APK</a>
+      </div>
       <button id="desktop-handoff" class="primary-cta" type="button" hidden>Copy link for your computer</button>
       <input id="desktop-link-fallback" aria-label="Link for your computer" readonly hidden>
       <p id="handoff-status" role="status"></p>
@@ -287,10 +294,12 @@
         </a>
       </div>
 
+      <p class="tips">Already have Glass? Open it to check for updates. On Android, you can also use Settings → Updates.</p>
       <p id="install-tip" class="tips">
         Windows may show <strong>"Windows protected your PC"</strong> (the installer is free and unsigned): click <strong>More info → Run anyway</strong>. To check the file, compare <code>Get-FileHash .\file.exe -Algorithm SHA256</code> with the SHA-256 in the release notes.
       </p>
     </section>
+
 
     <section class="showcase" aria-label="Inside Glass">
       <h2>Start with a studio session</h2>
@@ -320,7 +329,9 @@
     <footer>
       <a href="https://github.com/GoodFight37/Unreleased-Glass-Releases">View README &amp; Gallery</a>
       &nbsp;·&nbsp;
-      <a href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases">All Release Assets</a>
+      <a href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases">Desktop releases</a>
+      &nbsp;·&nbsp;
+      <a href="https://github.com/GoodFight37/Glass-Mobile-Releases/releases">Android releases</a>
     </footer>
   </main>
 
@@ -377,6 +388,19 @@
       const versionBadge = document.getElementById('version-badge');
 
       const mobile = target === 'mobile';
+      const android = /Android/i.test(navigator.userAgent);
+      const apk = document.getElementById('android');
+      if (mobile && !android) apk.hidden = true;
+      if (!apk.hidden) {
+        fetch('https://api.github.com/repos/GoodFight37/Glass-Mobile-Releases/releases/latest')
+          .then(r => r.ok ? r.json() : null)
+          .then(release => {
+            if (/^v\d+\.\d+\.\d+$/.test(release?.tag_name) &&
+                release.assets?.some(a => a.name === 'Glass-Android.apk' && a.state === 'uploaded')) {
+              apk.textContent = 'Android ' + release.tag_name.slice(1) + ' · APK';
+            }
+          }).catch(() => {});
+      }
       if (mobile) {
         const desktopURL = 'https://goodfight37.github.io/Unreleased-Glass-Releases/';
         const handoff = document.getElementById('desktop-handoff');
@@ -431,9 +455,9 @@
           primaryBtn.textContent = 'Browse desktop releases';
           primaryBtn.href = archive;
           primaryMeta.textContent = mobile
-            ? "Glass is for computers. There's no phone or tablet app."
+            ? (android ? 'For Android 8 or later.' : 'For Windows, Mac, Linux and Android. Copy the link to your computer.')
             : 'For Windows, Mac and Linux. Choose your computer below.';
-          versionBadge.textContent = 'Desktop releases';
+          versionBadge.textContent = android ? 'Glass for Android' : 'Glass downloads';
           installTip.textContent = '';
         }
         const stable = rows.filter(r => r && !r.draft && !r.prerelease && /^v\d+\.\d+\.\d+$/.test(r.tag_name))
@@ -442,7 +466,8 @@
           const card = document.getElementById(platform.cardId);
           const r = stable.find(r => Array.isArray(r.assets) && r.assets.some(a =>
             a && a.name === platform.filename(r.tag_name.slice(1)) && a.state === 'uploaded'));
-          const tag = r?.tag_name;
+          const fallback = ({ win: 'v2.9.8', 'mac-arm': 'v2.9.2', 'mac-x64': 'v2.9.2', linux: 'v2.9.6' })[key];
+          const tag = r && r.tag_name.localeCompare(fallback, 'en', {numeric:true}) >= 0 ? r.tag_name : fallback;
           card.href = tag ? archive + '/download/' + tag + '/' + platform.filename(tag.slice(1)) : archive;
           card.querySelector('.platform-sub').textContent = tag ? tag + ' · ' + platform.sub : 'Browse releases';
           card.classList.toggle('active', !!tag && key === target);
@@ -458,7 +483,7 @@
       showReleases([]);
       fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=100')
         .then(r => r.ok ? r.json() : [])
-        .then(rows => { if (Array.isArray(rows)) showReleases(rows); })
+        .then(rows => { if (Array.isArray(rows) && rows.length) showReleases(rows); })
         .catch(() => {});
     })();
   </script>

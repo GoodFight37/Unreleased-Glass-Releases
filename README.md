@@ -2,11 +2,11 @@
 
 # Unreleased Glass
 
-**A free desktop player for Juice WRLD fans.**
+**A free player for Juice WRLD fans on desktop and Android.**
 
 Listen to the songs you know, find the versions you missed, and explore the studio sessions behind them.
 
-[**Download for Windows, Mac, or Linux**](https://goodfight37.github.io/Unreleased-Glass-Releases/) · [Latest release](https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/latest)
+[**Download Glass**](https://goodfight37.github.io/Unreleased-Glass-Releases/) · [Desktop releases](https://github.com/GoodFight37/Unreleased-Glass-Releases/releases/latest) · [Android APK](https://github.com/GoodFight37/Glass-Mobile-Releases/releases/latest/download/Glass-Android.apk)
 
 **Installing on Windows?** If you see “Windows protected your PC”, [here’s what it means](#windows-smartscreen).
 
@@ -15,6 +15,8 @@ Listen to the songs you know, find the versions you missed, and explore the stud
 </div>
 
 ## Play it together
+
+To switch between your own PC and Android phone, open **Playback devices** on both players on the same Wi-Fi. Compare the codes before confirming. Choose where to resume your catalogue queue, or use one player to control the other.
 
 Host a **Listening Party**, send the room code to a friend and press play. The host picks the music and Glass keeps the room in sync.
 
@@ -55,6 +57,8 @@ In Clip Studio, choose a section of a song, add studio footage or animated cover
 On a Ryzen 5 3600 and RTX 3070, a three-minute 1080p60 Social test export went from about 14 minutes to 2 minutes and 6 seconds. A three-minute AV1 source exported in 2 minutes and 54 seconds. Times vary with footage and hardware.
 
 ## Install
+
+- **Android 8 or newer** — Open the [signed Android APK](https://github.com/GoodFight37/Glass-Mobile-Releases/releases/latest/download/Glass-Android.apk) for a first install. For updates, open Glass or use **Settings → Updates**. Confirm the Android install prompt if it appears. [Android release notes](https://github.com/GoodFight37/Glass-Mobile-Releases/releases/latest).
 
 - **Windows** — Already using Glass? Check for updates in the app. For a first install, download and open the Windows installer.
 - **Mac:** Open **Apple menu → About This Mac**. Choose **Apple Silicon** if it shows an Apple M-series chip, or **Intel** if it shows an Intel processor. Open the matching disk image and drag Glass to **Applications**. The app is not notarized by Apple; if macOS shows a warning, verify where you downloaded it and read [Apple’s guidance](https://support.apple.com/en-us/102445).
