@@ -267,7 +267,7 @@
         <a id="primary-btn" class="primary-cta" href="https://github.com/GoodFight37/Unreleased-Glass-Releases/releases">
           Browse desktop releases
         </a>
-        <a id="android" class="primary-cta" href="https://github.com/GoodFight37/Glass-Mobile-Releases/releases/latest/download/Glass-Android.apk">Android 3.0.5 · APK</a>
+        <a id="android" class="primary-cta" href="https://github.com/GoodFight37/Glass-Mobile-Releases/releases/latest/download/Glass-Android.apk">Android 3.0.6 · APK</a>
       </div>
       <button id="desktop-handoff" class="primary-cta" type="button" hidden>Copy link for your computer</button>
       <input id="desktop-link-fallback" aria-label="Link for your computer" readonly hidden>
@@ -466,7 +466,7 @@
           const card = document.getElementById(platform.cardId);
           const r = stable.find(r => Array.isArray(r.assets) && r.assets.some(a =>
             a && a.name === platform.filename(r.tag_name.slice(1)) && a.state === 'uploaded'));
-          const fallback = ({ win: 'v2.9.8', 'mac-arm': 'v2.9.2', 'mac-x64': 'v2.9.2', linux: 'v2.9.6' })[key];
+          const fallback = ({ win: 'v2.9.9', 'mac-arm': 'v2.9.2', 'mac-x64': 'v2.9.2', linux: 'v2.9.6' })[key];
           const tag = r && r.tag_name.localeCompare(fallback, 'en', {numeric:true}) >= 0 ? r.tag_name : fallback;
           card.href = tag ? archive + '/download/' + tag + '/' + platform.filename(tag.slice(1)) : archive;
           card.querySelector('.platform-sub').textContent = tag ? tag + ' · ' + platform.sub : 'Browse releases';
