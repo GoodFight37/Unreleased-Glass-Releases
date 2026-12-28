@@ -15,12 +15,13 @@ import { fileURLToPath } from 'node:url'
 const DEFAULT_BASE = 'https://juicewrldapi.com/juicewrld'
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
-const OMIT_BULK = 'lyrics,synced_lyrics,groupbuy_info'
+const OMIT_BULK = 'groupbuy_info'
 
 // Sanity floors so a partial/corrupted upstream response never replaces a good mirror.
 export const MIN_SONGS = 1000
 export const MIN_ERAS = 10
 export const MIN_ALBUMS = 5
+export const MIN_LYRICS = 1000
 const MAX_PAGES = 40
 
 async function fetchJson(url, timeoutMs = 45_000) {
@@ -83,13 +84,18 @@ export function validateMirrorPayload(payload) {
 
 export async function buildCatalogMirror({ base = DEFAULT_BASE, outPath }) {
   const cleanBase = base.replace(/\/+$/, '')
-  const [songs, eras, albums, versions, stats] = await Promise.all([
+  const [fullSongs, eras, albums, versions, stats] = await Promise.all([
     fetchJson(`${cleanBase}/songs/?all=true&omit=${encodeURIComponent(OMIT_BULK)}`, 120_000),
     fetchAllPages(cleanBase, '/eras/'),
     fetchAllPages(cleanBase, '/albums/'),
     fetchJson(`${cleanBase}/versions/?all=true`, 60_000).catch(() => []),
     fetchJson(`${cleanBase}/stats/`, 45_000),
   ])
+  // Lyrics are three quarters of the weight and rarely change: they travel in their own file.
+  const rows = Array.isArray(fullSongs) ? fullSongs : []
+  const songs = rows.map(({ lyrics: _plain, synced_lyrics: _synced, ...song }) => song)
+  const lyrics = Object.fromEntries(rows.filter((song) => song.lyrics?.trim() || song.synced_lyrics?.trim())
+    .sort((a, b) => a.id - b.id).map((song) => [song.id, [song.lyrics || null, song.synced_lyrics || null]]))
   const versionRows = Array.isArray(versions) ? versions : Array.isArray(versions?.results) ? versions.results : []
 
   const payload = {
@@ -110,26 +116,34 @@ export async function buildCatalogMirror({ base = DEFAULT_BASE, outPath }) {
   }
 
   validateMirrorPayload(payload)
+  if (Object.keys(lyrics).length < MIN_LYRICS) throw new Error(`Expected at least ${MIN_LYRICS} lyrics, got ${Object.keys(lyrics).length}`)
 
   const jsonBytes = Buffer.from(JSON.stringify(payload), 'utf8')
   const gzBytes = gzipSync(jsonBytes, { level: 9 })
-  const sha256 = createHash('sha256').update(gzBytes).digest('hex')
+  // No date inside: the same lyrics give the same bytes, so nobody downloads them twice.
+  const lyricsBytes = gzipSync(JSON.stringify({ schemaVersion: 1, songs: lyrics }), { level: 9 })
+  const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
+  const sha256 = hash(gzBytes)
 
   if (outPath) {
     const absOut = resolve(outPath)
     mkdirSync(dirname(absOut), { recursive: true })
-    const tmp = `${absOut}.${process.pid}.${Date.now()}.tmp`
-    writeFileSync(tmp, gzBytes)
-    renameSync(tmp, absOut)
+    const lyricsOut = resolve(dirname(absOut), 'catalog-lyrics.json.gz')
+    for (const [file, bytes] of [[lyricsOut, lyricsBytes], [absOut, gzBytes]]) {
+      const tmp = `${file}.${process.pid}.${Date.now()}.tmp`
+      writeFileSync(tmp, bytes)
+      renameSync(tmp, file)
+    }
 
     const sumsPath = resolve(dirname(absOut), 'SHA256SUMS')
     const tmpSums = `${sumsPath}.${process.pid}.${Date.now()}.tmp`
-    writeFileSync(tmpSums, `${sha256}  ${basename(absOut)}\n`, 'utf8')
+    writeFileSync(tmpSums, `${sha256}  ${basename(absOut)}\n${hash(lyricsBytes)}  ${basename(lyricsOut)}\n`, 'utf8')
     renameSync(tmpSums, sumsPath)
   }
 
   return {
-    counts: payload.counts,
+    counts: { ...payload.counts, lyrics: Object.keys(lyrics).length },
+    lyricsBytes: lyricsBytes.length,
     generatedAt: payload.generatedAt,
     rawBytes: jsonBytes.length,
     gzBytes: gzBytes.length,
@@ -155,7 +169,7 @@ if (isMain) {
       const rawMb = (summary.rawBytes / (1024 * 1024)).toFixed(2)
       const gzMb = (summary.gzBytes / (1024 * 1024)).toFixed(2)
       console.log(
-        `Built catalog mirror: ${summary.counts.songs} songs, ${summary.counts.eras} eras, ${summary.counts.albums} albums, ${summary.counts.versions} versions (${rawMb} MB raw -> ${gzMb} MB gz, sha256=${summary.sha256.slice(0, 12)}…) -> ${args.outPath}`,
+        `Built catalog mirror: ${summary.counts.songs} songs, ${summary.counts.eras} eras, ${summary.counts.albums} albums, ${summary.counts.versions} versions, ${summary.counts.lyrics} lyrics in ${(summary.lyricsBytes / (1024 * 1024)).toFixed(2)} MB (${rawMb} MB raw -> ${gzMb} MB gz, sha256=${summary.sha256.slice(0, 12)}…) -> ${args.outPath}`,
       )
     })
     .catch((err) => {
