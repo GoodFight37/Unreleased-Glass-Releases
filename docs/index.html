@@ -466,7 +466,7 @@
           const card = document.getElementById(platform.cardId);
           const r = stable.find(r => Array.isArray(r.assets) && r.assets.some(a =>
             a && a.name === platform.filename(r.tag_name.slice(1)) && a.state === 'uploaded'));
-          const fallback = ({ win: 'v2.9.11', 'mac-arm': 'v2.9.2', 'mac-x64': 'v2.9.2', linux: 'v2.9.6' })[key];
+          const fallback = ({ win: 'v2.9.12', 'mac-arm': 'v2.9.2', 'mac-x64': 'v2.9.2', linux: 'v2.9.6' })[key];
           const tag = r && r.tag_name.localeCompare(fallback, 'en', {numeric:true}) >= 0 ? r.tag_name : fallback;
           card.href = tag ? archive + '/download/' + tag + '/' + platform.filename(tag.slice(1)) : archive;
           card.querySelector('.platform-sub').textContent = tag ? tag + ' · ' + platform.sub : 'Browse releases';
